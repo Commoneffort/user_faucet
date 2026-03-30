@@ -1,0 +1,230 @@
+{
+  "address": "stskNxdsPZ9ZgPYrfYaxZGT8325naiVKGfyM53oKTr2",
+  "metadata": {
+    "name": "user_faucet",
+    "version": "1.0.0",
+    "spec": "0.1.0",
+    "description": "X1 native XNT faucet for human users — single claim_user_airdrop instruction, pool pays PDA rent."
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [175, 175, 109, 31, 13, 152, 155, 237],
+      "accounts": [
+        { "name": "authority",      "writable": true, "signer": true },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "authority" }
+            ]
+          }
+        },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "claim_amount", "type": "u64" },
+        { "name": "max_users",    "type": "u32" }
+      ]
+    },
+    {
+      "name": "fund_faucet",
+      "discriminator": [85, 161, 40, 227, 85, 213, 44, 199],
+      "accounts": [
+        { "name": "funder",       "writable": true, "signer": true },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "faucet_pool.authority" }
+            ]
+          }
+        },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "claim_user_airdrop",
+      "discriminator": [227, 231, 105, 96, 126, 54, 249, 186],
+      "accounts": [
+        { "name": "wallet",       "writable": true, "signer": true },
+        {
+          "name": "user",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [117,115,101,114] },
+              { "kind": "account", "path": "wallet" }
+            ]
+          }
+        },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "faucet_pool.authority" }
+            ]
+          }
+        },
+        {
+          "name": "parent_user",
+          "writable": true,
+          "optional": true
+        },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "parent", "type": { "option": "pubkey" } }
+      ]
+    },
+    {
+      "name": "repay_debt",
+      "discriminator": [79, 200, 30, 15, 252, 22, 162, 8],
+      "accounts": [
+        { "name": "wallet",       "writable": true, "signer": true },
+        {
+          "name": "user",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [117,115,101,114] },
+              { "kind": "account", "path": "wallet" }
+            ]
+          }
+        },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "faucet_pool.authority" }
+            ]
+          }
+        },
+        { "name": "parent_wallet", "writable": true, "optional": true },
+        { "name": "parent_user",   "writable": true, "optional": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "set_multisig",
+      "discriminator": [251, 6, 245, 35, 115, 42, 77, 186],
+      "accounts": [
+        { "name": "authority",   "writable": true, "signer": true },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "faucet_pool.authority" }
+            ]
+          }
+        }
+      ],
+      "args": [
+        { "name": "multisig", "type": { "option": "pubkey" } }
+      ]
+    },
+    {
+      "name": "withdraw_pool",
+      "discriminator": [190, 43, 148, 248, 68, 5, 215, 136],
+      "accounts": [
+        { "name": "authority",   "writable": true, "signer": true },
+        {
+          "name": "faucet_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112,111,111,108,95,118,50] },
+              { "kind": "account", "path": "faucet_pool.authority" }
+            ]
+          }
+        },
+        { "name": "recipient", "writable": true }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "User",
+      "discriminator": [159, 117, 95, 227, 239, 151, 58, 236]
+    },
+    {
+      "name": "FaucetPool",
+      "discriminator": [207, 23, 94, 142, 183, 251, 218, 116]
+    }
+  ],
+  "types": [
+    {
+      "name": "User",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "wallet",               "type": "pubkey" },
+          { "name": "pool",                 "type": "pubkey" },
+          { "name": "parent",               "type": { "option": "pubkey" } },
+          { "name": "debt",                 "type": "u64" },
+          { "name": "total_claimed",        "type": "u64" },
+          { "name": "total_repaid",         "type": "u64" },
+          { "name": "referrals",            "type": "u32" },
+          { "name": "referral_earnings",    "type": "u64" },
+          { "name": "referral_pending",     "type": "u64" },
+          { "name": "has_claimed",          "type": "bool" },
+          { "name": "promise_acknowledged", "type": "bool" },
+          { "name": "registered_at",        "type": "i64" },
+          { "name": "bump",                 "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "FaucetPool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority",               "type": "pubkey" },
+          { "name": "multisig",                "type": { "option": "pubkey" } },
+          { "name": "balance",                 "type": "u64" },
+          { "name": "total_distributed",       "type": "u64" },
+          { "name": "total_repaid",            "type": "u64" },
+          { "name": "total_referral_paid",     "type": "u64" },
+          { "name": "total_pending_referrals", "type": "u64" },
+          { "name": "claim_amount",            "type": "u64" },
+          { "name": "revenue_share_percent",   "type": "u64" },
+          { "name": "referral_bonus_percent",  "type": "u64" },
+          { "name": "total_users",             "type": "u32" },
+          { "name": "max_users",               "type": "u32" },
+          { "name": "bump",                    "type": "u8" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "AlreadyClaimed",      "msg": "User has already claimed their one-time airdrop" },
+    { "code": 6001, "name": "UserNotRegistered",   "msg": "User is not registered" },
+    { "code": 6002, "name": "InsufficientBalance", "msg": "Faucet has insufficient balance" },
+    { "code": 6003, "name": "InvalidParentUser",   "msg": "Invalid parent: cannot refer yourself or parent account not found" },
+    { "code": 6004, "name": "OverRepayment",       "msg": "Cannot repay more than outstanding debt" },
+    { "code": 6005, "name": "Unauthorized",        "msg": "Signer is not the authority or configured multisig" },
+    { "code": 6006, "name": "ZeroAmount",          "msg": "Amount must be greater than zero" },
+    { "code": 6007, "name": "ClaimAmountTooLarge", "msg": "Claim amount exceeds safety ceiling" },
+    { "code": 6008, "name": "AuthorityMismatch",   "msg": "User was registered with a different pool" },
+    { "code": 6009, "name": "MaxUsersReached",     "msg": "Maximum number of users reached" }
+  ]
+}
